@@ -1,0 +1,9 @@
+{% extends "layout.njk" %}
+{% set title = "Accessibility statement" %}
+
+{% block form %}
+  <h1 class="govuk-heading-l">{{ title }}</h1>
+  <p class="govuk-body">This demo service aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 level AA.</p>
+  <p class="govuk-body">It is built with GOV.UK Frontend components and checked on every change with automated axe-core scans, keyboard-only journey tests and reflow tests at 320 CSS pixels wide.</p>
+  <p class="govuk-body">Automated tools find only some accessibility problems. A real service would also need manual testing and testing with assistive technologies such as screen readers.</p>
+{% endblock %}

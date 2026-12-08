@@ -1,0 +1,9 @@
+{% extends "layout.njk" %}
+{% set title = "Application complete" %}
+
+{% block form %}
+  {{ govukPanel({ titleText: title, html: "Your reference number<br><strong>" + reference + "</strong>" }) }}
+  <h2 class="govuk-heading-m">What happens next</h2>
+  <p class="govuk-body">We'll contact you when your library card is ready to collect.</p>
+  <p class="govuk-body"><a href="/" class="govuk-link">Start a new application</a></p>
+{% endblock %}

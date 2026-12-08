@@ -1,0 +1,135 @@
+name: Test pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Overnight regression and load test
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      perf_profile:
+        description: 'k6 profile to run'
+        type: choice
+        options: [smoke, load, stress]
+        default: smoke
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  NODE_VERSION: 22
+
+jobs:
+  functional:
+    name: Functional (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -p tsconfig.json
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 14
+
+  accessibility:
+    name: Accessibility (WCAG 2.2 AA)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=accessibility
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-accessibility
+          path: playwright-report/
+          retention-days: 14
+
+  security:
+    name: Security (Playwright checks + OWASP ZAP baseline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=security
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-security
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Start the service for ZAP
+        run: |
+          npm start > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/health && break; sleep 1; done
+      - name: OWASP ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: 'http://localhost:3000'
+          rules_file_name: '.zap/rules.tsv'
+          # -I: warnings are reported but only rules marked FAIL in rules.tsv fail the build
+          cmd_options: '-a -I'
+          allow_issue_writing: false
+          fail_action: true
+          artifact_name: zap-baseline-report
+
+  performance:
+    name: Performance (k6, ${{ github.event.inputs.perf_profile || (github.event_name == 'schedule' && 'load') || 'smoke' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROFILE: ${{ github.event.inputs.perf_profile || (github.event_name == 'schedule' && 'load') || 'smoke' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Start the service
+        run: |
+          NODE_ENV=test npm start > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/health && break; sleep 1; done
+      - uses: grafana/setup-k6-action@v1
+      - name: Run k6 (fails the build if thresholds are missed)
+        run: k6 run -e PROFILE=$PROFILE perf/load-test.js
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: k6-summary-${{ env.PROFILE }}
+          path: perf/results/
+          retention-days: 14

@@ -1,0 +1,46 @@
+{% extends "layout.njk" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% set title = "How would you like to be contacted?" %}
+
+{% block backLink %}{{ govukBackLink({ text: "Back", href: "/date-of-birth" }) }}{% endblock %}
+
+{% set emailError = errors[0] if (errors and errors[0].href == "#email") %}
+{% set phoneError = errors[0] if (errors and errors[0].href == "#phone") %}
+{% set methodError = errors[0] if (errors and errors[0].href == "#contactMethod") %}
+
+{% set emailHtml %}
+  {{ govukInput({
+    id: "email", name: "email", type: "email", autocomplete: "email", spellcheck: false,
+    classes: "govuk-!-width-one-third",
+    label: { text: "Email address" },
+    value: values.email,
+    errorMessage: { text: emailError.text } if emailError
+  }) }}
+{% endset %}
+
+{% set phoneHtml %}
+  {{ govukInput({
+    id: "phone", name: "phone", type: "tel", autocomplete: "tel",
+    classes: "govuk-!-width-one-third",
+    label: { text: "Phone number" },
+    value: values.phone,
+    errorMessage: { text: phoneError.text } if phoneError
+  }) }}
+{% endset %}
+
+{% block form %}
+  <form method="post" action="/contact{{ action }}" novalidate>
+    {{ govukRadios({
+      idPrefix: "contactMethod",
+      name: "contactMethod",
+      fieldset: { legend: { text: title, isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
+      hint: { text: "We'll use this to tell you when your card is ready." },
+      errorMessage: { text: methodError.text } if methodError,
+      items: [
+        { value: "email", text: "Email", checked: values.contactMethod == "email", conditional: { html: emailHtml } },
+        { value: "phone", text: "Phone", checked: values.contactMethod == "phone", conditional: { html: phoneHtml } }
+      ]
+    }) }}
+    {{ govukButton({ text: "Continue" }) }}
+  </form>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "layout.njk" %}
+{% set title = "Apply for a library card" %}
+
+{% block form %}
+  <h1 class="govuk-heading-l">Apply for a library card</h1>
+  <p class="govuk-body">Use this service to apply for a free library card.</p>
+  <p class="govuk-body">You'll need:</p>
+  <ul class="govuk-list govuk-list--bullet">
+    <li>your full name</li>
+    <li>your date of birth</li>
+    <li>an email address or phone number</li>
+  </ul>
+  <p class="govuk-body">It takes around 2 minutes.</p>
+  {{ govukButton({ text: "Start now", href: "/full-name", isStartButton: true }) }}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "layout.njk" %}
+{% set title = "What is your date of birth?" %}
+
+{% block backLink %}{{ govukBackLink({ text: "Back", href: "/full-name" }) }}{% endblock %}
+
+{% set invalid = invalidParts or [] %}
+{% block form %}
+  <form method="post" action="/date-of-birth{{ action }}" novalidate>
+    {{ govukDateInput({
+      id: "dob",
+      fieldset: { legend: { text: title, isPageHeading: true, classes: "govuk-fieldset__legend--l" } },
+      hint: { text: "For example, 27 3 2007" },
+      errorMessage: { text: errors[0].text } if errors,
+      items: [
+        { id: "dob-day", name: "dobDay", label: "Day", classes: "govuk-input--width-2" + (" govuk-input--error" if "day" in invalid else ""), value: values.dobDay, autocomplete: "bday-day" },
+        { id: "dob-month", name: "dobMonth", label: "Month", classes: "govuk-input--width-2" + (" govuk-input--error" if "month" in invalid else ""), value: values.dobMonth, autocomplete: "bday-month" },
+        { id: "dob-year", name: "dobYear", label: "Year", classes: "govuk-input--width-4" + (" govuk-input--error" if "year" in invalid else ""), value: values.dobYear, autocomplete: "bday-year" }
+      ]
+    }) }}
+    {{ govukButton({ text: "Continue" }) }}
+  </form>
+{% endblock %}

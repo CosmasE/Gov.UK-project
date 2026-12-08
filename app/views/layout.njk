@@ -1,0 +1,68 @@
+{% extends "govuk/template.njk" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/date-input/macro.njk" import govukDateInput %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/generic-header/macro.njk" import govukGenericHeader %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/panel/macro.njk" import govukPanel %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% set serviceName = "Apply for a library card" %}
+{% set serviceUrl = "/" %}
+
+{% block pageTitle %}{% if errors %}Error: {% endif %}{{ title }} - {{ serviceName }}{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="/public/main.css">
+{% endblock %}
+
+{% block headIcons %}{% endblock %}
+
+{% block govukHeader %}
+  {{ govukGenericHeader({ logoText: "Library card demo" }) }}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: { text: "Demo" },
+    text: "This is a test automation demo, not a real service."
+  }) }}
+  {% block backLink %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if errors %}
+        {{ govukErrorSummary({ titleText: "There is a problem", errorList: errors }) }}
+      {% endif %}
+      {% block form %}{% endblock %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block govukFooter %}
+  <div class="govuk-footer">
+    <div class="govuk-width-container">
+      <div class="govuk-footer__meta">
+        <div class="govuk-footer__meta-item govuk-footer__meta-item--grow">
+          <h2 class="govuk-visually-hidden">Support links</h2>
+          <ul class="govuk-footer__inline-list">
+            <li class="govuk-footer__inline-list-item">
+              <a class="govuk-footer__link" href="/accessibility-statement">Accessibility statement</a>
+            </li>
+          </ul>
+          <p class="govuk-body-s">Built with the open-source GOV.UK Frontend for testing practice.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block bodyEnd %}
+  <script type="module" src="/public/init.js"></script>
+{% endblock %}

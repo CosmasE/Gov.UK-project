@@ -1,0 +1,19 @@
+{% extends "layout.njk" %}
+{% set title = "What is your full name?" %}
+
+{% block backLink %}{{ govukBackLink({ text: "Back", href: "/" }) }}{% endblock %}
+
+{% block form %}
+  <form method="post" action="/full-name{{ action }}" novalidate>
+    {{ govukInput({
+      label: { text: title, classes: "govuk-label--l", isPageHeading: true },
+      id: "fullName",
+      name: "fullName",
+      value: values.fullName,
+      autocomplete: "name",
+      spellcheck: false,
+      errorMessage: { text: errors[0].text } if errors
+    }) }}
+    {{ govukButton({ text: "Continue" }) }}
+  </form>
+{% endblock %}

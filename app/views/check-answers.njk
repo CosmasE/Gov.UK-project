@@ -1,0 +1,23 @@
+{% extends "layout.njk" %}
+{% set title = "Check your answers before sending your application" %}
+
+{% block backLink %}{{ govukBackLink({ text: "Back", href: "/contact" }) }}{% endblock %}
+
+{% block form %}
+  <h1 class="govuk-heading-l">{{ title }}</h1>
+  {{ govukSummaryList({
+    rows: [
+      { key: { text: "Full name" }, value: { text: answers.fullName },
+        actions: { items: [{ href: "/full-name?change=true", text: "Change", visuallyHiddenText: "full name" }] } },
+      { key: { text: "Date of birth" }, value: { text: answers.dateOfBirth | formatDate },
+        actions: { items: [{ href: "/date-of-birth?change=true", text: "Change", visuallyHiddenText: "date of birth" }] } },
+      { key: { text: "Contact by" }, value: { text: ("Email: " + answers.email) if answers.contactMethod == "email" else ("Phone: " + answers.phone) },
+        actions: { items: [{ href: "/contact?change=true", text: "Change", visuallyHiddenText: "contact details" }] } }
+    ]
+  }) }}
+  <h2 class="govuk-heading-m">Now send your application</h2>
+  <p class="govuk-body">By sending this application you are confirming that, to the best of your knowledge, the details you are providing are correct.</p>
+  <form method="post" action="/check-answers" novalidate>
+    {{ govukButton({ text: "Accept and send" }) }}
+  </form>
+{% endblock %}

@@ -1,0 +1,6 @@
+// This is a demo, not a GOV.UK service, so it uses system fonts instead of the
+// restricted GDS Transport typeface, which is only for services on GOV.UK.
+@use "govuk-frontend/dist/govuk" with (
+  $govuk-font-family: (system-ui, -apple-system, "Segoe UI", Roboto, arial, sans-serif),
+  $govuk-assets-path: "/assets/"
+);

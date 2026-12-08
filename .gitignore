@@ -1,0 +1,9 @@
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+perf/results/*
+!perf/results/.gitkeep
+app/public/main.css
+server.log
+.env
